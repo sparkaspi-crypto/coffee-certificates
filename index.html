@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подарочные сертификаты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Neucha&display=swap" rel="stylesheet">
+<style>
+/* Токены из DESIGN.md */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f3f1,#161514);
+  --surface:light-dark(#e4e2de,#24221f);
+  --text:light-dark(#1c1b19,#ecebe8);
+  --muted:light-dark(#67645e,#a29e97);
+  --line:light-dark(#d3d0ca,#3a3733);
+  --stamp:light-dark(#b8432c,#e0694f);
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --r:2px;
+  --font:"Golos Text",system-ui,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-weight:600;margin:0}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.01em}
+h3{font-size:20px;line-height:1.3}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.w{max-width:1280px;margin:0 auto;padding-inline:20px}
+@media(min-width:900px){.w{padding-inline:40px}}
+svg{display:block;width:100%;height:auto}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:var(--r);background:var(--text);color:var(--bg);font:500 16px var(--font);text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:color-mix(in srgb,var(--text) 82%,var(--bg))}
+.btn:disabled{opacity:.4;cursor:default}
+.quiet{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+
+/* Шапка */
+header{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);padding-block:var(--s3);flex-wrap:wrap}
+.mark{font-size:24px;font-weight:600;letter-spacing:-.03em;text-decoration:none}
+nav{display:flex;gap:var(--s3);font-size:15px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--text)}
+@media(max-width:620px){nav .opt{display:none}}
+
+/* Первый экран */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);padding-block:var(--s4) var(--s6)}
+.hero .eyebrow{color:var(--muted);font-size:15px;margin-bottom:var(--s2)}
+.hero .lead{font-size:19px;line-height:1.5;max-width:30em;margin:var(--s3) 0 var(--s4)}
+.hero .acts{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.hero .shot{border-radius:var(--r);overflow:hidden;margin-inline:-20px}
+@media(min-width:900px){
+  .hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--s5);padding-block:var(--s5) var(--s7)}
+  .hero .shot{margin-inline:0}
+}
+
+section{padding-block:var(--s6)}
+@media(min-width:900px){section{padding-block:var(--s7)}}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4);border-top:1px solid var(--line);padding-top:var(--s3)}
+.sec-head p{color:var(--muted);font-size:15px;max-width:34em}
+
+/* Сертификаты */
+.items{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5) var(--s4)}
+@media(min-width:760px){.items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.item{display:flex;flex-direction:column}.item p{flex:1}.item .btn{align-self:flex-start}
+.item .shot{border-radius:var(--r);overflow:hidden;margin-bottom:var(--s2)}
+.item .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+.price{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item p{color:var(--muted);margin:var(--s1) 0 var(--s3);max-width:32em}
+
+/* Меню */
+.menu{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+@media(min-width:760px){.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6)}}
+.menu h3{margin-bottom:var(--s1)}
+.menu .when{color:var(--muted);font-size:14px;margin-bottom:var(--s2)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu li{display:flex;align-items:baseline;gap:var(--s1);padding-block:7px}
+.menu li .dots{flex:1;border-bottom:1px dotted var(--muted);opacity:.6;transform:translateY(-4px)}
+.menu li b{font-weight:500;font-variant-numeric:tabular-nums}
+.menu li small{color:var(--muted);font-size:14px}
+
+/* Вопросы */
+.faq{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);margin:0}
+@media(min-width:760px){.faq{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.faq dt{font-weight:600;margin-bottom:var(--s1)}
+.faq dd{margin:0;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:var(--s4) var(--s5);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);font-size:15px}
+@media(min-width:760px){footer{grid-template-columns:repeat(3,minmax(0,1fr))}}
+footer .muted{color:var(--muted)}
+
+/* Окно покупки */
+dialog{border:0;border-radius:var(--r);background:var(--bg);color:var(--text);padding:0;width:min(880px,calc(100% - 20px));max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:rgb(20 18 16 / .55)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr)}
+.dlg .pv{background:var(--surface)}
+.dlg .body{padding:var(--s3) 20px 20px;position:relative}
+@media(min-width:760px){.dlg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dlg .pv{display:flex;align-items:center}.dlg .body{padding:var(--s4)}}
+.dlg h3{font-size:24px;margin-right:48px}
+.dlg .sub{color:var(--muted);font-size:15px;margin:6px 0 var(--s2)}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+label{display:block;font-size:14px;font-weight:500;margin:var(--s2) 0 6px}
+label small{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font:16px var(--font);color:var(--text);background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px}
+input:focus,textarea:focus{border-color:var(--text);outline:none}
+textarea{resize:none;height:72px}
+.err{color:var(--stamp);font-size:14px;margin-top:6px;min-height:0}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin:var(--s3) 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--line)}
+.dlg .btn{width:100%}
+.demo{font-size:13px;color:var(--muted);margin-top:10px}
+.ways{display:grid;gap:var(--s1);margin-top:var(--s2)}
+.ways label{display:flex;align-items:center;gap:12px;margin:0;border:1px solid var(--line);border-radius:var(--r);padding:12px;font-weight:400;font-size:16px;cursor:pointer}
+.ways input{width:auto;accent-color:var(--text)}
+.ways label:has(input:checked){border-color:var(--text)}
+.code{font:500 22px ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:var(--s2) 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Общие фильтры для всех «снимков»: фактура бетона, волокна крафта, неровный оттиск штампа, тени -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .16"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="mottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" seed="9"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .2"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="fiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035 .9" numOctaves="2" seed="2"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .22"/></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="ink" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="2.4" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="12" result="t2"/>
+      <feColorMatrix in="t2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="150%" height="160%">
+      <feDropShadow dx="1" dy="2" stdDeviation="1.4" flood-color="#2a2016" flood-opacity=".28"/>
+      <feDropShadow dx="6" dy="12" stdDeviation="11" flood-color="#2a2016" flood-opacity=".22"/>
+    </filter>
+    <filter id="shadowS" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.6" flood-color="#1a0f08" flood-opacity=".35"/>
+    </filter>
+    <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="blur1"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <path id="ring" d="M0,-26.5 A26.5,26.5 0 1,1 0,26.5 A26.5,26.5 0 1,1 0,-26.5"/>
+  </defs>
+</svg>
+
+<header class="w">
+  <a class="mark" href="#" id="mark"></a>
+  <nav aria-label="Разделы">
+    <a href="#certs">Сертификаты</a>
+    <a href="#menu">Меню</a>
+    <a href="#how" class="opt">Как это работает</a>
+    <a href="#where" class="opt">Адрес</a>
+  </nav>
+</header>
+
+<main>
+  <div class="w hero">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1>Подарочные сертификаты</h1>
+      <p class="lead">Дарите кофе на неделю, на месяц или завтрак на двоих. После оплаты сертификат придёт вам в Telegram, а дальше перешлёте его сами.</p>
+      <div class="acts">
+        <a class="btn" href="#certs">Выбрать сертификат</a>
+        <a href="#menu">Что входит</a>
+      </div>
+    </div>
+    <div class="shot" id="heroShot"></div>
+  </div>
+
+  <section class="w" id="certs">
+    <div class="sec-head">
+      <h2>Сертификаты</h2>
+      <p id="valid"></p>
+    </div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <section class="w" id="menu">
+    <div class="sec-head">
+      <h2>Меню</h2>
+      <p>В сертификат входит любой напиток отсюда, любого размера. Овсяное и кокосовое молоко тоже.</p>
+    </div>
+    <div class="menu" id="menuList"></div>
+  </section>
+
+  <section class="w" id="how">
+    <div class="sec-head"><h2>Как получить и потратить</h2></div>
+    <dl class="faq" id="faq"></dl>
+  </section>
+</main>
+
+<footer class="w" id="where"></footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<script>
+{
+/* ===== Меняется под каждое заведение ===== */
+const SHOP = {
+  name: "Зерно",
+  type: "Кофейня",
+  address: "Рубинштейна, 12",
+  metro: "Достоевская, пять минут пешком",
+  hours: "Будни 8:00–21:00, выходные 9:00–22:00",
+  phone: "+7 812 000-00-00",
+  validUntil: "31 марта",
+  certs: [
+    { id:"week",  title:"Кофе на неделю",   kind:"punch",    cups:7,  price:1500,
+      text:"Семь любых напитков из меню. Можно брать по одному, можно сразу два, если пришли вдвоём." },
+    { id:"month", title:"Кофе на месяц",    kind:"grid",     cups:30, price:4900,
+      text:"Тридцать напитков. Как раз на январь, если заходить по дороге на работу." },
+    { id:"duo",   title:"Завтрак на двоих", kind:"envelope", cups:2,  price:1800,
+      text:"Два завтрака и два напитка на выбор. Завтракаем до 13:00 в будни и до 15:00 в выходные." },
+  ],
+  menu: [
+    { title:"Кофе и не только", when:"Размер 250 или 350 мл, цена за меньший", items:[
+      ["Эспрессо",160],["Американо",190],["Капучино",240],["Флэт уайт",270],["Латте",260],
+      ["Раф ванильный",290],["Фильтр, воронка",230],["Какао",250],["Чай листовой","200",""]] },
+    { title:"Завтраки", when:"До 13:00 в будни, до 15:00 в выходные", items:[
+      ["Сырники со сметаной и вареньем",390],["Овсянка с печёной грушей",290],
+      ["Яичница с тостом и томатами",360],["Круассан с ветчиной и сыром",320],
+      ["Гранола с йогуртом",310]] },
+  ],
+  faq: [
+    ["Как приходит сертификат?","В Telegram, через минуту после оплаты. Там код из шести букв и цифр и картинка с именем того, кому дарите. Картинку можно переслать или распечатать."],
+    ["Сколько он действует?","До 31 марта. Если не успеваете, напишите нам, продлим."],
+    ["Можно тратить частями?","Да. Бариста отмечает каждый напиток, остаток видно в боте."],
+  ],
+};
+/* ========================================= */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rub = n => Number(n).toLocaleString("ru-RU") + " ₽";
+const $ = id => document.getElementById(id);
+
+/* ---------- «Снимки»: предметы на сером столе, вид сверху ---------- */
+const STAMP = "#b8432c", INK = "#2b2118", PEN = "#26365a";
+
+function table(w, h) {
+  return `<rect width="${w}" height="${h}" style="fill:var(--surface)"/>
+    <rect width="${w}" height="${h}" fill="#000" filter="url(#mottle)"/>
+    <rect width="${w}" height="${h}" fill="#000" filter="url(#grain)"/>`;
+}
+
+function stamp(x, y, rot = -12, sc = 1) {
+  const name = (SHOP.type + " " + SHOP.name).toLowerCase();
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" filter="url(#ink)" opacity=".88" style="mix-blend-mode:multiply">
+    <circle r="34" fill="none" stroke="${STAMP}" stroke-width="2.4"/>
+    <circle r="23" fill="none" stroke="${STAMP}" stroke-width="1"/>
+    <text font-family="Golos Text,sans-serif" font-weight="600" font-size="8" fill="${STAMP}"><textPath href="#ring" textLength="162" lengthAdjust="spacing">${esc(name)} · ${esc(SHOP.address.toLowerCase())} ·</textPath></text>
+    <ellipse rx="8" ry="11.5" fill="${STAMP}"/>
+    <path d="M0 -10.5C-4.5 -4 4.5 4 0 10.5" stroke="#fff" stroke-width="1.8" fill="none"/>
+  </g>`;
+}
+
+function hand(text, x, y, size = 21, anchor = "end", rot = -4) {
+  return text ? `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" text-anchor="${anchor}" font-family="Neucha,cursive" font-size="${size}" fill="${PEN}">${esc(text)}</text>` : "";
+}
+
+/* Сам предмет, 340×210 в своих координатах */
+function object(c, to = "") {
+  const W = 340, H = 210, forWhom = to;
+  if (c.kind === "envelope") {
+    return `<rect width="${W}" height="${H}" rx="3" fill="#b98b5b"/>
+      <rect width="${W}" height="${H}" fill="#000" filter="url(#fiber)"/>
+      <path d="M0 3 L170 118 L340 3" fill="#000" opacity=".1" filter="url(#blur3)"/>
+      <path d="M0 0 H340 L170 113 Z" fill="#c69a6a"/>
+      <path d="M0 0 H340 L170 113 Z" fill="#000" filter="url(#fiber)"/>
+      <path d="M0 0 L170 113 L340 0" fill="none" stroke="#000" stroke-opacity=".14"/>
+      <g transform="rotate(-1.5 120 160)">
+        <rect x="22" y="134" width="196" height="54" rx="1" fill="#f7f5f0"/>
+        <text x="34" y="157" font-family="Golos Text,sans-serif" font-weight="600" font-size="15" fill="${INK}">${esc(c.title)}</text>
+        <text x="34" y="176" font-family="Golos Text,sans-serif" font-size="10.5" fill="#6b6259">${esc(SHOP.name)}, ${esc(SHOP.address)}</text>
+      </g>
+      ${stamp(170, 106, 10, .78)}
+      ${hand(forWhom, 322, 190)}`;
+  }
+  const kraft = c.kind === "punch";
+  let marks = "";
+  if (kraft) {
+    for (let i = 0; i < c.cups; i++) {
+      const cx = 34 + i * 45;
+      marks += `<circle cx="${cx}" cy="128" r="15" fill="none" stroke="${INK}" stroke-opacity=".5" stroke-width="1.2"/>
+        <text x="${cx}" y="132" text-anchor="middle" font-family="Golos Text,sans-serif" font-size="10" fill="${INK}" opacity=".45">${i + 1}</text>`;
+    }
+  } else {
+    for (let i = 0; i < c.cups; i++) {
+      const x = 24 + (i % 10) * 24, y = 92 + Math.floor(i / 10) * 24;
+      marks += `<rect x="${x}" y="${y}" width="19" height="19" rx="2" fill="none" stroke="${INK}" stroke-opacity=".35"/>`;
+    }
+  }
+  return `<rect width="${W}" height="${H}" rx="6" fill="${kraft ? "#c9a073" : "#f6f4ef"}"/>
+    <rect width="${W}" height="${H}" rx="6" fill="#000" filter="url(#${kraft ? "fiber" : "grain"})"/>
+    <text x="24" y="42" font-family="Golos Text,sans-serif" font-weight="600" font-size="24" letter-spacing="-.6" fill="${INK}">${esc(SHOP.name)}</text>
+    <text x="24" y="62" font-family="Golos Text,sans-serif" font-size="12" fill="${INK}" opacity=".7">${esc(c.title.toLowerCase())}</text>
+    ${marks}
+    <text x="24" y="192" font-family="Golos Text,sans-serif" font-size="10.5" fill="${INK}" opacity=".6">действует до ${esc(SHOP.validUntil)}</text>
+    ${stamp(284, 50, -14)}
+    ${hand(forWhom, 322, 192)}`;
+}
+
+const place = (c, x, y, rot, to) =>
+  `<g filter="url(#shadow)"><g transform="translate(${x} ${y}) rotate(${rot} 170 105)">${object(c, to)}</g></g>`;
+
+function bean(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#shadowS)">
+    <ellipse rx="7.5" ry="10.5" fill="#4a2b18"/>
+    <ellipse cx="-2.5" cy="-3" rx="2.5" ry="4" fill="#fff" opacity=".1"/>
+    <path d="M0 -9C-3.2 -3 3.2 3 0 9" stroke="#1f1008" stroke-width="1.5" fill="none"/>
+  </g>`;
+}
+
+function cup(x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <g filter="url(#shadow)"><circle r="80" fill="#eeede9"/></g>
+    <circle r="64" fill="none" stroke="#000" stroke-opacity=".05" stroke-width="7"/>
+    <g filter="url(#shadowS)"><rect x="44" y="-10" width="44" height="20" rx="10" fill="#f6f5f2"/></g>
+    <g filter="url(#shadow)"><circle r="54" fill="#fbfaf8"/></g>
+    <circle r="45" fill="#5b331c"/>
+    <circle r="40" fill="#a06a3e" filter="url(#blur3)"/>
+    <ellipse cx="-3" cy="2" rx="27" ry="23" fill="#efe3d0" filter="url(#blur1)"/>
+    <path d="M-3 -10C-14 -22 -26 -6 -3 14C20 -6 8 -22 -3 -10Z" fill="#b57d4e" opacity=".55" filter="url(#blur1)"/>
+    <ellipse cx="-20" cy="-30" rx="14" ry="6" fill="#fff" opacity=".18" transform="rotate(-30 -20 -30)" filter="url(#blur3)"/>
+  </g>`;
+}
+
+function heroScene() {
+  const [w, m, d] = SHOP.certs;
+  return `<svg viewBox="0 0 720 540" role="img" aria-label="Три сертификата на столе рядом с чашкой капучино">
+    ${table(720, 540)}
+    ${place(m, 340, 150, 6)}
+    ${place(w, 60, 56, -5)}
+    ${place(d, 78, 296, -3)}
+    ${cup(590, 438)}
+    ${bean(470, 470, 30)}${bean(492, 500, -20)}${bean(456, 506, 75)}${bean(650, 64, 10)}${bean(676, 90, -40)}
+  </svg>`;
+}
+
+function itemScene(c, i) {
+  const rot = [-4, 3, -2][i % 3];
+  return `<svg viewBox="0 0 420 300" role="img" aria-label="${esc(c.title)}: как выглядит сертификат">
+    ${table(420, 300)}
+    ${place(c, 40, 45, rot)}
+    ${i === 0 ? bean(370, 262, 20) + bean(392, 240, -35) : i === 1 ? bean(30, 30, 50) : bean(380, 30, -15) + bean(30, 270, 60)}
+  </svg>`;
+}
+
+function wrap(text, max = 24, lines = 4) {
+  const out = [""];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const cur = out[out.length - 1];
+    if ((cur + " " + word).trim().length > max && cur) out.push(word); else out[out.length - 1] = (cur + " " + word).trim();
+  }
+  return out.slice(0, lines);
+}
+
+function previewScene(c, to, wish) {
+  const ls = wish ? wrap(wish) : [];
+  const nh = 30 + ls.length * 24;
+  const note = ls.length ? `<g filter="url(#shadow)"><g transform="translate(150 ${330 - nh - 12}) rotate(3 120 ${nh / 2})">
+      <rect width="240" height="${nh}" fill="#fbfaf7"/>
+      <rect width="240" height="${nh}" fill="#000" filter="url(#grain)"/>
+      ${ls.map((l, i) => `<text x="18" y="${34 + i * 24}" font-family="Neucha,cursive" font-size="19" fill="${PEN}">${esc(l)}</text>`).join("")}
+    </g></g>` : "";
+  return `<svg viewBox="0 0 420 330" role="img" aria-label="Так будет выглядеть сертификат">
+    ${table(420, 330)}${place(c, 40, 30, -3, to)}${note}
+  </svg>`;
+}
+
+/* ---------- Страница ---------- */
+document.title = `Подарочные сертификаты · ${SHOP.type} «${SHOP.name}»`;
+$("mark").textContent = SHOP.name;
+$("eyebrow").textContent = `${SHOP.type} на ${SHOP.address}`;
+$("heroShot").innerHTML = heroScene();
+$("valid").textContent = `Действуют до ${SHOP.validUntil}. Оплата картой или через СБП.`;
+
+$("items").innerHTML = SHOP.certs.map((c, i) => `
+  <article class="item">
+    <div class="shot">${itemScene(c, i)}</div>
+    <div class="top"><h3>${esc(c.title)}</h3><span class="price">${rub(c.price)}</span></div>
+    <p>${esc(c.text)}</p>
+    <button class="btn" data-id="${c.id}">Выбрать</button>
+  </article>`).join("");
+
+$("menuList").innerHTML = SHOP.menu.map(g => `
+  <div>
+    <h3>${esc(g.title)}</h3>
+    <div class="when">${esc(g.when)}</div>
+    <ul>${g.items.map(([n, p]) => `<li><span>${esc(n)}</span><span class="dots"></span><b>${esc(p)}</b></li>`).join("")}</ul>
+  </div>`).join("");
+
+$("faq").innerHTML = SHOP.faq.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("");
+
+$("where").innerHTML = `
+  <div><b>${esc(SHOP.type)} «${esc(SHOP.name)}»</b><br>${esc(SHOP.address)}<br><span class="muted">м. ${esc(SHOP.metro)}</span></div>
+  <div>${esc(SHOP.hours)}<br>${esc(SHOP.phone)}</div>
+  <div class="muted">Демо-пример, кофейня вымышленная. Оплата не настоящая. Такую страницу можно сделать для вашей кофейни за два дня.</div>`;
+
+/* ---------- Покупка: форма → демо-оплата → готово ---------- */
+const dlg = $("dlg");
+dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".close")) dlg.close(); });
+
+function shell(c, to, wish, body) {
+  dlg.innerHTML = `<div class="dlg">
+    <div class="pv" id="pv">${previewScene(c, to, wish)}</div>
+    <div class="body"><button class="close" aria-label="Закрыть">×</button>${body}</div>
+  </div>`;
+}
+
+function openForm(c, st = { to: "", wish: "", phone: "" }) {
+  shell(c, st.to, st.wish, `
+    <h3 id="dlgTitle">${esc(c.title)}</h3>
+    <div class="sub">Сертификат придёт вам в Telegram, дальше перешлёте его сами.</div>
+    <form id="f" novalidate>
+      <label for="to">Кому</label>
+      <input id="to" maxlength="24" autocomplete="off" placeholder="Например, Маше" value="${esc(st.to)}" required>
+      <label for="wish">Что написать на карточке <small>(можно оставить пустым)</small></label>
+      <textarea id="wish" maxlength="96" placeholder="С Новым годом! Заходи греться">${esc(st.wish)}</textarea>
+      <label for="ph">Ваш телефон <small>(пришлём на него чек)</small></label>
+      <input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" value="${esc(st.phone)}" required>
+      <div class="err" id="err" role="alert"></div>
+      <div class="sum"><span>К оплате</span><span class="price">${rub(c.price)}</span></div>
+      <button class="btn" type="submit">Перейти к оплате</button>
+    </form>`);
+  const f = dlg.querySelector("#f"), to = f.querySelector("#to"), wish = f.querySelector("#wish"), ph = f.querySelector("#ph");
+  const redraw = () => $("pv").innerHTML = previewScene(c, to.value.trim(), wish.value.trim());
+  to.addEventListener("input", redraw);
+  wish.addEventListener("input", redraw);
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const err = $("err");
+    if (!to.value.trim()) { err.textContent = "Напишите, кому дарите."; to.focus(); return; }
+    if (ph.value.replace(/\D/g, "").length < 10) { err.textContent = "Проверьте телефон, в нём не хватает цифр."; ph.focus(); return; }
+    openPay(c, { to: to.value.trim(), wish: wish.value.trim(), phone: ph.value.trim() });
+  });
+  if (!dlg.open) dlg.showModal();
+  to.focus();
+}
+
+function openPay(c, st) {
+  shell(c, st.to, st.wish, `
+    <h3 id="dlgTitle">Оплата</h3>
+    <div class="sub">${esc(c.title)}, кому: ${esc(st.to)}</div>
+    <div class="ways" role="radiogroup" aria-label="Способ оплаты">
+      <label><input type="radio" name="way" value="sbp" checked> СБП, через приложение банка</label>
+      <label><input type="radio" name="way" value="card"> Банковская карта</label>
+    </div>
+    <div class="sum"><span>К оплате</span><span class="price">${rub(c.price)}</span></div>
+    <button class="btn" id="pay">Оплатить</button>
+    <div class="demo">Это демо: деньги не спишутся, данные карты не спрашиваем.</div>
+    <p style="margin-top:16px"><button class="quiet" id="back">Назад к форме</button></p>`);
+  dlg.querySelector("#back").onclick = () => openForm(c, st);
+  const pay = dlg.querySelector("#pay");
+  pay.focus();
+  pay.onclick = () => {
+    pay.disabled = true;
+    pay.textContent = "Проводим платёж…";
+    setTimeout(() => openDone(c, st), 1100);
+  };
+}
+
+function openDone(c, st) {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const code = Array.from({ length: 6 }, () => A[Math.floor(Math.random() * A.length)]).join("");
+  shell(c, st.to, st.wish, `
+    <h3 id="dlgTitle">Оплачено</h3>
+    <div class="sub">Сертификат уже у вас в Telegram. Перешлите его ${esc(st.to)}, когда захотите. Код для кассы:</div>
+    <div class="code">${code.slice(0, 3)} ${code.slice(3)}</div>
+    <div class="demo" style="margin-bottom:20px">В рабочей версии здесь была бы настоящая оплата, а бот прислал бы картинку и код.</div>
+    <button class="btn close-btn">Закрыть</button>`);
+  const b = dlg.querySelector(".close-btn");
+  b.onclick = () => dlg.close();
+  b.focus();
+}
+
+$("items").addEventListener("click", e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  openForm(SHOP.certs.find(x => x.id === b.dataset.id));
+});
+}
+</script>
+</body>
+</html>
